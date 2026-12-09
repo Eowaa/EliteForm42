@@ -26,8 +26,11 @@ exec > >(tee -a "$LOG") 2>&1
 rot()  { printf '\n\033[1;31m%s\033[0m\n' "$*"; }
 gruen(){ printf '\n\033[1;32m%s\033[0m\n' "$*"; }
 info() { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
-stopp(){ rot "ABBRUCH: $*"; rot "Nichts weiter geaendert. Bitte Foto an Claude schicken."; exit 1; }
-trap 'rot "FEHLER in Zeile $LINENO (Befehl: $BASH_COMMAND). Bitte Foto an Claude schicken. Log: $LOG"' ERR
+GELOESCHT=0
+zustand(){ if [ "$GELOESCHT" = 1 ]; then rot "Die eMMC ist bereits geloescht. Nach Neustart kann das Skript erneut laufen.";
+           else rot "Es wurde nichts geaendert."; fi; }
+stopp(){ rot "ABBRUCH: $*"; zustand; rot "Bitte Foto an Claude schicken. Log: $LOG"; exit 1; }
+trap 'rot "FEHLER in Zeile $LINENO (Befehl: $BASH_COMMAND)."; zustand; rot "Bitte Foto an Claude schicken. Log: $LOG"' ERR
 
 echo "==== acer.sh gestartet: $(date) ===="
 
@@ -50,9 +53,20 @@ BYTES=$(lsblk -bdno SIZE "$ZIEL")
 [ "$BYTES" -ge "$MIN_BYTES" ] && [ "$BYTES" -le "$MAX_BYTES" ] \
   || stopp "$ZIEL hat unerwartete Groesse ($BYTES Bytes), erwartet ca. 29 GB."
 
-if lsblk -nro MOUNTPOINTS "$ZIEL" | grep -q .; then
+DEVNAME=$(basename "$ZIEL")
+[ "$(cat "/sys/block/$DEVNAME/device/type" 2>/dev/null)" = "MMC" ] \
+  || stopp "$ZIEL ist keine eingebaute eMMC (evtl. SD-Karte) – falsches Ziel!"
+[ -b "${ZIEL}boot0" ] || stopp "$ZIEL hat keine eMMC-Bootpartition – falsches Ziel!"
+if [ -n "$(lsblk -nro MOUNTPOINTS "$ZIEL" | tr -d '[:space:]')" ]; then
   stopp "Eine Partition auf $ZIEL ist eingehaengt. Erst neu starten."
 fi
+for m in /run/archiso/bootmnt "$SKRIPTDIR"; do
+  src=$(findmnt -no SOURCE --target "$m" 2>/dev/null) || continue
+  if lsblk -nso NAME "$src" 2>/dev/null | grep -qx "$DEVNAME"; then
+    stopp "$m liegt auf $ZIEL – falsches Ziel!"
+  fi
+done
+if mountpoint -q /mnt; then stopp "/mnt ist bereits belegt. Erst neu starten."; fi
 
 FW=$(cat /sys/firmware/efi/fw_platform_size 2>/dev/null || echo "?")
 case "$FW" in
@@ -89,6 +103,7 @@ read -r ANTWORT
 
 # --- 3. Partitionieren und formatieren ---------------------------------------
 info "Schritt 3/7: Partitionieren (ESP 512 MB + Rest Linux)"
+GELOESCHT=1
 wipefs -af "$ZIEL"
 sgdisk --zap-all "$ZIEL"
 sgdisk -n1:0:+512M -t1:ef00 -c1:ESP "$ZIEL"
@@ -103,8 +118,14 @@ mkfs.ext4 -F -L acer-root "$ROOTP"
 mount "$ROOTP" /mnt
 
 # --- 4. Live-System kopieren ---------------------------------------------------
-info "Schritt 4/7: Kopiere System auf die eMMC – dauert 10-30 Minuten, bitte warten"
-cp -ax / /mnt
+info "Schritt 4/7: Kopiere System auf die eMMC – dauert 10-30 Minuten. NICHT ausschalten!"
+if command -v rsync >/dev/null; then
+  rsync -aHAXx --info=progress2 / /mnt/ || [ $? -eq 24 ]   # 24 = Dateien waehrend Kopie verschwunden (harmlos)
+else
+  echo "(keine Fortschrittsanzeige – bitte geduldig warten)"
+  cp -ax / /mnt
+fi
+mkdir -p /mnt/boot
 mount "$ESP" /mnt/boot
 install -Dm644 "$KERNEL_SRC" /mnt/boot/vmlinuz-linux
 genfstab -U /mnt > /mnt/etc/fstab
@@ -149,7 +170,7 @@ rm -f sockets.target.wants/pcscd.socket
 cd /
 
 if [ -d /etc/pacman.d/hooks ]; then
-  grep -Frl 'remove from airootfs' /etc/pacman.d/hooks/ | xargs -r rm -f --
+  { grep -Frl 'remove from airootfs' /etc/pacman.d/hooks/ || true; } | xargs -r rm -f --
 fi
 
 # Maschinen-ID neu
@@ -157,9 +178,9 @@ rm -f /etc/machine-id
 systemd-machine-id-setup >/dev/null
 
 # mkinitcpio: archiso-Einstellungen weg, Standard-Hooks, eigenes Preset
-rm -f /etc/mkinitcpio.conf.d/archiso.conf
 mkdir -p /etc/mkinitcpio.conf.d
-cat > /etc/mkinitcpio.conf.d/10-acer.conf <<'EOF'
+rm -f /etc/mkinitcpio.conf.d/*.conf
+cat > /etc/mkinitcpio.conf.d/99-acer.conf <<'EOF'
 HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block filesystems fsck)
 COMPRESSION="zstd"
 EOF
@@ -184,6 +205,7 @@ else
 fi
 systemctl enable systemd-timesyncd.service >/dev/null 2>&1 || true
 
+if grep -q archiso /etc/mkinitcpio.conf; then echo "WARNUNG: archiso in mkinitcpio.conf (wird durch 99-acer.conf ueberschrieben)"; fi
 mkinitcpio -P
 
 # Pacman-Schluesselbund
@@ -202,6 +224,7 @@ until passwd "$ADMIN"; do echo "Nicht gleich – bitte nochmal."; done
 if [ -x /usr/bin/sudo ]; then
   echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/10-wheel
   chmod 440 /etc/sudoers.d/10-wheel
+  visudo -cf /etc/sudoers.d/10-wheel
 fi
 
 # Bootloader: 32-Bit-UEFI -> BOOTIA32.EFI
@@ -219,7 +242,7 @@ rm -f /mnt/root/acer-chroot.sh
 
 # --- 6. Kontrolle --------------------------------------------------------------
 info "Schritt 6/7: Kontrolle"
-ls -la /mnt/boot /mnt/boot/EFI/BOOT
+ls -la /mnt/boot /mnt/boot/EFI/BOOT || true
 [ -f /mnt/boot/EFI/BOOT/BOOTIA32.EFI ] || [ -f /mnt/boot/EFI/BOOT/BOOTX64.EFI ] \
   || stopp "Kein Bootloader auf der ESP gefunden."
 [ -f /mnt/boot/vmlinuz-linux ] && [ -f /mnt/boot/initramfs-linux.img ] \
@@ -237,4 +260,4 @@ umount -R /mnt
 gruen "FERTIG. Arch ist auf der eMMC installiert."
 echo "Jetzt:  poweroff  eintippen, USB-Stick abziehen, Acer einschalten."
 echo "Anmelden als: $ADMIN (oder root) mit dem eben gesetzten Passwort."
-echo "Log liegt auch auf dem Stick: $LOG"
+echo "Log: $LOG (Kopie auch im neuen System unter /root/)"
