@@ -11,12 +11,15 @@ Dashboard für das Acer-Panel (1280×800, Chromium-Kiosk). Läuft auf Home Assis
 | `packages/panel.yaml` | Automation Theme nach Sonnenstand, Lichtgruppe „Hidden Room alle“ |
 | `www/panel-fonts.js`, `www/fonts/inter-latin.woff2` | Schrift Inter lokal, ohne Internet |
 | `install-pi.sh` | Kopiert die Dateien in den HA-Konfigurationsordner (mit Sicherung) |
+| `config-pi.sh` | Ergänzt `configuration.yaml` (Sicherung, `check_config`, bei Fehler zurück, sonst HA-Neustart) |
 
 ## Voraussetzungen
 
 Über **Einstellungen → Marketplace** installieren: **Mushroom**, **card-mod**, **kiosk-mode**.
 
 ## Einträge in `configuration.yaml`
+
+`config-pi.sh` trägt das automatisch ein, wenn `homeassistant:`, `lovelace:` und `extra_module_url` noch fehlen. Sonst von Hand:
 
 Nur ergänzen, was fehlt. Gibt es einen Schlüssel schon (z. B. `homeassistant:` oder `frontend:`), die Zeilen dort einfügen statt einen zweiten Block anzulegen.
 

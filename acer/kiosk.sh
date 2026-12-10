@@ -7,11 +7,12 @@ printf '[zram0]\nzram-size = ram / 2\n' > /etc/systemd/zram-generator.conf
 grep -q 'audit=0' /etc/default/grub || sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="/&audit=0 /' /etc/default/grub
 grub-mkconfig -o /boot/grub/grub.cfg
 id kiosk >/dev/null 2>&1 || useradd -m -s /bin/bash kiosk
-echo 'http://192.168.0.139:8123' > /etc/kiosk-url
+echo 'http://192.168.0.139:8123/panel-wand/home' > /etc/kiosk-url
 cat > /usr/local/bin/kiosk <<'EOF'
 #!/bin/bash
 URL=$(cat /etc/kiosk-url)
-exec cage -s -- chromium --kiosk --no-first-run --noerrdialogs --disable-infobars --password-store=basic --ozone-platform=wayland "$URL"
+export LANGUAGE=de LANG=de_DE.UTF-8   # deutsche Oberfläche (Chromium unter Linux liest die Umgebung)
+exec cage -s -- chromium --kiosk --lang=de-DE --no-first-run --noerrdialogs --disable-infobars --password-store=basic --ozone-platform=wayland "$URL"
 EOF
 chmod 755 /usr/local/bin/kiosk
 grep -q kiosk /home/kiosk/.bash_profile || echo '[ "$(tty)" = /dev/tty1 ] && exec /usr/local/bin/kiosk' >> /home/kiosk/.bash_profile
