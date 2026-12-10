@@ -1,0 +1,45 @@
+# Wandpanel: Theme nach Sonnenstand + Lichtgruppe Hidden Room.
+# Einbinden in configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+
+automation:
+  - id: panel_theme_nach_sonne
+    alias: "Panel: Theme nach Sonnenstand"
+    mode: restart
+    triggers:
+      - trigger: homeassistant
+        event: start
+        id: start
+      - trigger: sun
+        event: sunrise
+        offset: "00:15:00"
+        id: tag
+      - trigger: sun
+        event: sunset
+        offset: "-00:15:00"
+        id: nacht
+    actions:
+      - action: frontend.set_theme
+        data:
+          # Bei Sonnenuntergang -15 min steht die Sonne noch über dem Horizont,
+          # deshalb entscheidet der Trigger. Beim Start: dieselben Offsets prüfen
+          # (Tag = Sonnenaufgang +15 min bis Sonnenuntergang -15 min).
+          name: >-
+            {% set n = as_timestamp(now()) %}
+            {% set ns = as_timestamp(states('sensor.sun_next_setting'), 0) %}
+            {% set nr = as_timestamp(states('sensor.sun_next_rising'), 0) %}
+            {% if trigger.id == 'tag' %}{% set tag = true %}
+            {% elif trigger.id == 'nacht' %}{% set tag = false %}
+            {% elif ns and nr %}{% set tag = ns < nr and n < ns - 900 and n > nr - 86400 + 900 %}
+            {% else %}{% set tag = is_state('sun.sun', 'above_horizon') %}{% endif %}
+            {{ 'Panel E Tag' if tag else 'Panel E Nacht' }}
+
+light:
+  - platform: group
+    name: Hidden Room alle
+    unique_id: panel_hidden_room_alle
+    entities:
+      - light.hidden_room_hidden_room
+      # GOVEE: echte Entitäten nach der Einbindung eintragen
+      - light.govee_hidden_room
