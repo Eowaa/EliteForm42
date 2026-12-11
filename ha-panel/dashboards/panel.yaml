@@ -1,0 +1,256 @@
+# Wandpanel Acer – Entwurf E "Glas & Messing"
+# Benötigt: Mushroom, card-mod, kiosk-mode (Marketplace) und das Theme "Panel E Tag/Nacht".
+# Kiosk gilt nur für Nicht-Admins (Panel-Benutzer). Notausgang: URL mit ?disable_km.
+# PLATZHALTER bis zur Einbindung: light.govee_hidden_room, fan.luftreiniger,
+# sensor.luftreiniger_pm2_5 (siehe auch packages/panel.yaml).
+
+kiosk_mode:
+  non_admin_settings:
+    kiosk: true
+
+# ---------- Bausteine (YAML-Anker) ----------
+x-light: &light
+  type: custom:mushroom-light-card
+  show_brightness_control: true
+  collapsible_controls: true
+  use_light_color: false
+  tap_action:
+    action: toggle
+  hold_action:
+    action: more-info
+  card_mod: &tilemod
+    style:
+      .: |
+        ha-card {
+          height: 184px !important;
+          justify-content: space-between;
+          transition: box-shadow .4s, border-color .4s;
+          {% if is_state(config.entity, 'on') %}
+          border-color: rgba(201,164,106,.55) !important;
+          box-shadow: 0 0 0 1px rgba(201,164,106,.15), 0 18px 50px -12px var(--panel-glow) !important;
+          {% endif %}
+        }
+      mushroom-shape-icon$: |
+        .shape {
+          {% if is_state(config.entity, 'on') %}
+          background: linear-gradient(145deg, #E3C48D, #A57D43) !important;
+          --icon-color: #1A1712 !important;
+          border-radius: 50% !important;
+          box-shadow: 0 0 24px var(--panel-glow);
+          {% else %}
+          background: var(--panel-ictint) !important;
+          --icon-color: var(--secondary-text-color) !important;
+          {% endif %}
+        }
+      mushroom-state-item$: |
+        .container { flex-direction: column !important; align-items: flex-start !important;
+                     justify-content: space-between !important; height: 100%; box-sizing: border-box; }
+        .info { margin: 0 !important; }
+
+x-scene: &scene
+  type: custom:mushroom-entity-card
+  icon_color: amber
+  secondary_info: none
+  card_mod:
+    style:
+      .: |
+        ha-card { height: 72px !important; justify-content: center; border-radius: 22px !important; }
+      mushroom-shape-icon$: |
+        .shape { background: none !important; --icon-color: var(--panel-brass) !important; }
+
+views:
+  - title: Panel
+    path: home
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          # ---------- Kopf: Uhr + Wetter ----------
+          - type: horizontal-stack
+            cards:
+              - type: markdown
+                content: >-
+                  # {{ now().strftime('%H') }}<b>:</b>{{ now().strftime('%M') }}
+
+                  {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }},
+                  {{ now().day }}. {{ ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][now().month-1] }}
+                card_mod:
+                  style:
+                    .: |
+                      ha-card { background: none !important; border: none !important; }
+                    ha-markdown$: |
+                      h1 { font-size: 100px; font-weight: 250; line-height: .9; letter-spacing: -3px; margin: 0 0 12px; }
+                      h1 b { color: var(--panel-brass); font-weight: 250; }
+                      p { font-size: 20px; color: var(--secondary-text-color); margin: 0; letter-spacing: .5px; }
+              - type: weather-forecast
+                entity: weather.home
+                show_current: true
+                show_forecast: true
+                forecast_type: daily
+                forecast_slots: 3
+                card_mod:
+                  style: |
+                    ha-card { background: none !important; border: none !important; }
+
+          # ---------- Chips ----------
+          - type: custom:mushroom-chips-card
+            chips:
+              - type: template
+                icon: mdi:lightbulb-outline
+                icon_color: amber
+                content: >-
+                  {% set n = states.light | selectattr('state','eq','on')
+                     | rejectattr('attributes.is_hue_group','defined')
+                     | rejectattr('attributes.entity_id','defined') | list | count %}
+                  {{ n }} {{ 'Licht' if n == 1 else 'Lichter' }} an
+              - type: template
+                entity: person.eowaa
+                icon: mdi:home-outline
+                icon_color: amber
+                content: "{{ 'Eowaa zuhause' if is_state('person.eowaa','home') else 'Eowaa unterwegs' }}"
+              - type: template
+                icon: mdi:weather-sunset-down
+                icon_color: amber
+                content: >-
+                  {% set t = as_timestamp(states('sensor.sun_next_setting'), none) %}
+                  Sonnenuntergang {{ t | timestamp_custom('%H:%M') if t else '–' }}
+              - type: template
+                entity: sensor.luftreiniger_pm2_5
+                icon: mdi:blur
+                icon_color: >-
+                  {{ 'red' if states('sensor.luftreiniger_pm2_5') | float(0) >= 35 else 'amber' }}
+                content: >-
+                  {% set v = states('sensor.luftreiniger_pm2_5') %}
+                  PM2.5 {{ v | int if is_number(v) else '–' }} µg/m³
+                tap_action:
+                  action: more-info
+              - type: template
+                entity: media_player.soundbarlicious_2
+                icon: mdi:speaker
+                icon_color: amber
+                content: >-
+                  {{ {'playing':'Soundbar spielt','paused':'Soundbar pausiert','on':'Soundbar an','idle':'Soundbar bereit',
+                      'buffering':'Soundbar lädt','unavailable':'Soundbar offline','unknown':'Soundbar offline'}
+                     .get(states('media_player.soundbarlicious_2'), 'Soundbar aus') }}
+                tap_action:
+                  action: more-info
+
+          # ---------- Reihe 1: Räume ----------
+          - type: horizontal-stack
+            cards:
+              - <<: *light
+                entity: light.wohnzimmer_wohnzimmer
+                name: Wohnzimmer
+                icon: mdi:sofa-outline
+              - <<: *light
+                entity: light.living_room_living_room
+                name: Living Room
+                icon: mdi:lamps-outline
+              - <<: *light
+                entity: light.hidden_room_alle
+                name: Hidden Room
+                icon: mdi:bookshelf
+              - <<: *light
+                entity: light.wohnzimmer_sideboard
+                name: Sideboard
+                icon: mdi:dresser-outline
+
+          # ---------- Reihe 2: Govee, Luftreiniger, Soundbar ----------
+          - type: horizontal-stack
+            cards:
+              - type: horizontal-stack
+                cards:
+                  - <<: *light
+                    entity: light.govee_hidden_room
+                    name: Govee
+                    icon: mdi:led-strip-variant
+                  - type: custom:mushroom-fan-card
+                    entity: fan.luftreiniger
+                    name: Luftreiniger
+                    icon: mdi:air-purifier
+                    show_percentage_control: true
+                    collapsible_controls: true
+                    tap_action:
+                      action: toggle
+                    hold_action:
+                      action: more-info
+                    card_mod: *tilemod
+              - type: custom:mushroom-media-player-card
+                entity: media_player.soundbarlicious_2
+                name: Soundbar
+                icon: mdi:soundbar
+                use_media_info: true
+                show_volume_level: true
+                collapsible_controls: false
+                media_controls:
+                  - previous
+                  - play_pause_stop
+                  - next
+                volume_controls:
+                  - volume_mute
+                  - volume_set
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        height: 184px !important; justify-content: space-between;
+                        {% if is_state(config.entity, 'playing') %}
+                        border-color: rgba(201,164,106,.55) !important;
+                        box-shadow: 0 0 0 1px rgba(201,164,106,.15), 0 18px 50px -12px var(--panel-glow) !important;
+                        {% endif %}
+                      }
+                    mushroom-shape-icon$: |
+                      .shape {
+                        {% if is_state(config.entity, 'playing') %}
+                        background: linear-gradient(145deg, #E3C48D, #A57D43) !important;
+                        --icon-color: #1A1712 !important; border-radius: 50% !important;
+                        box-shadow: 0 0 24px var(--panel-glow);
+                        {% else %}
+                        background: var(--panel-ictint) !important;
+                        --icon-color: var(--secondary-text-color) !important;
+                        {% endif %}
+                      }
+
+          # ---------- Szenen ----------
+          - type: horizontal-stack
+            cards:
+              - <<: *scene
+                entity: scene.wohnzimmer_wohnzimmer_kaminfeuer
+                name: Kaminfeuer
+                icon: mdi:fireplace
+                tap_action:
+                  action: perform-action
+                  perform_action: scene.turn_on
+                  target:
+                    entity_id: scene.wohnzimmer_wohnzimmer_kaminfeuer
+              - <<: *scene
+                entity: scene.hidden_room_hidden_room_gluhendes_grinsen
+                name: Glühendes Grinsen
+                icon: mdi:emoticon-cool-outline
+                tap_action:
+                  action: perform-action
+                  perform_action: scene.turn_on
+                  target:
+                    entity_id: scene.hidden_room_hidden_room_gluhendes_grinsen
+              - <<: *scene
+                entity: scene.hidden_room_hidden_room_pandamonium
+                name: Pandämonium
+                icon: mdi:party-popper
+                tap_action:
+                  action: perform-action
+                  perform_action: scene.turn_on
+                  target:
+                    entity_id: scene.hidden_room_hidden_room_pandamonium
+              - <<: *scene
+                entity: light.wohnzimmer_wohnzimmer
+                name: Alles aus
+                icon: mdi:power
+                tap_action:
+                  action: perform-action
+                  perform_action: light.turn_off
+                  target:
+                    entity_id: all
+                  confirmation:
+                    text: Alle Lichter ausschalten?
+                hold_action:
+                  action: none
