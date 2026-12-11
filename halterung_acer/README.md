@@ -20,6 +20,7 @@ Kiosk-Panel im Querformat. Nach den Maßen ist das Tablet ein **Aspire Switch 11
 | `bilder.py` | Erzeugt `bild_1_ansichten.png` und `bild_3_einhaengen.png` (Ablauf aus der Bahnsuche). |
 | `abgleich.py` | Legt Halter und Stopper per Homografie auf ein Frontfoto. Das Foto liegt nicht im Repo. |
 | `MESSBLATT.md` | Was gemessen ist und was angenommen |
+| `druck/` | Geslicte Platten für den P1S (`.gcode.3mf`), Presets, `DRUCK.md` |
 
 Neu erzeugen:
 
@@ -73,21 +74,11 @@ Gemessen ≈ 192,5 mm (Bandmaß, Tablet mit Haken an der Oberkante). v1 ist auf 
 
 ## Druck (Bambu Lab P1S, PETG, Düse 0,4)
 
-- **Drucklage steckt schon in den STLs.**
-  - Halter und Probe: Das Profil liegt flach auf dem Bett, die Breite zeigt nach oben. Keine Überhänge, keine Stützen. Die Last wirkt in der Schichtebene, die Lippen können also nicht entlang einer Schichtfuge abbrechen.
-  - Stopper: Die Klebeseite liegt auf dem Bett. Die Kabelkerbe ist oben offen, also ebenfalls ohne Stützen.
+**Fertig geslicte Dateien und alle Einstellungen: [`druck/DRUCK.md`](druck/DRUCK.md).** Die Einstellungen sind gegen Düsenkontakt abgestimmt: Z-Hop 0,6 mm, langsame Wände, Gyroid, Brim. Dazu gehört eine Prüfliste vor dem Druck.
+
+- Platte: Textured PEI. Die Stopper werden dort genarbt, deshalb ihre Klebeseite vor dem Kleben mit 240er Papier plan schleifen.
 - Bett 256 × 256 mm: Halter 207 × 21 mm, mit 5-mm-Brim etwa 217 mm. Beide Halter passen nebeneinander auf eine Platte.
-- Bambu Studio:
-  - „Bambu PETG HF“ oder „Generic PETG“, Prozess „0.16mm Optimal“
-  - Wandlinien 4, Füllung 25 % Gyroid, Stützen aus
-  - Brim 5 mm bei Halter und Probe: Sie stehen 32 bzw. 8 mm hoch
-- Platte:
-  - Halter und Probe: Textured PEI ohne Kleber. Ihre Klebeseite ist ohnehin eine Seitenwand und wird geschliffen (siehe Montage).
-  - Stopper: Smooth PEI **mit Klebestift** als Trennmittel (ohne reißt PETG die Platte an). Dann wird die Klebeseite glatt. Auf Textured PEI wird sie genarbt; dann vor dem Kleben mit 240er Papier plan schleifen.
-- Masse:
-  - Vollmaterial: Halter 49 g, Stopper 21 g, Probe 12 g
-  - Mit 4 Wänden und 25 % Füllung grob 35–40 g je Halter, weil das Profil schmal ist und fast nur aus Wand besteht
-  - Die Druckzeit zeigt Bambu Studio.
+- Masse laut Slicer: Passprobe ≈ 11 g, beide Halter ≈ 77 g, beide Stopper ≈ 21 g.
 
 ## Passprobe (ca. 30–40 min)
 
@@ -112,7 +103,7 @@ Weicht etwas ab, schick mir eine Tabelle: Merkmal, Soll, Ist (mm), Richtung. Ich
   - Die Wandfläche spielt mit.
 
 **Ort und Vorbereitung:**
-- Nicht über einer Heizung oder in praller Sonne: Wärme schwächt die Klebestreifen, PETG wird ab etwa 70 °C weich.
+- Nicht über einer Heizung oder in praller Sonne: Wärme schwächt die Klebestreifen, PETG verformt sich unter Last ab etwa 70 °C (der Slicer rechnet vorsichtiger mit 55–60 °C Erweichung).
 - Darunter nichts Zerbrechliches, falls doch etwas nachgibt.
 - Die Klebeseite (Rücken) der Halter ist beim Druck eine Seitenwand mit Rillen. Schleif sie auf einer ebenen Unterlage mit 240er Papier plan und reinige sie mit Isopropanol.
 - Die Wand muss glatt und tragfähig sein: Lack, Fliese oder **gestrichener** Glattputz (roher Putz sandet ab).
