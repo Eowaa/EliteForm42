@@ -42,8 +42,8 @@ VER = "v1"
 
 # --- Tablet ------------------------------------------------------------
 T_B        = 298.0   # Breite. Bandmass ~300 (Foto), Datenblatt 298 -- unkritisch
-T_DICKE_U  = 12.0    # gemessen (Wajdi, Messschieber): Dicke an der Unterkante
-T_DICKE_O  = 11.0    # gemessen (Wajdi, Messschieber): Dicke an der Oberkante
+T_DICKE_U  = 12.0    # gemessen (Messschieber): Dicke an der Unterkante
+T_DICKE_O  = 11.0    # gemessen (Messschieber): Dicke an der Oberkante
 H_MIN      = 190.0   # Tablethoehe gemessen ~192,5 (Bandmass flach, +-1; Datenblatt 192,4)
 H_MAX      = 194.5   # Bereich so gelegt, dass 192,5 mittig mit Reserve liegt
 BLENDE_O   = 19.0    # ANNAHME schwarze Blende oben bis zur Touchflaeche (Foto ~19)

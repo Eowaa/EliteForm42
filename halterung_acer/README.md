@@ -57,13 +57,13 @@ Halter außen 21 × 207 mm, 32 mm breit.
 
 **Halt:**
 - Herausnehmen geht erst, wenn man das Tablet um gut 4 mm anhebt (über die Schienenlippe).
-- Nach vorn kippen kann es höchstens 0,6°. Dann fängt die obere Lippe es. Durch das Spiel oben kann es leise klappern, wenn man es nach vorn zieht. Dämpfen lässt sich das mit Filz von **höchstens 0,5 mm** innen an der oberen Lippe. 1 mm Filz macht das Einhängen laut Rechnung unmöglich. Vorher an der Passprobe testen.
-- Die Lippen liegen nur auf dem Rand, nicht auf der Touchfläche.
+- Nach vorn kippen kann es höchstens 0,6°. Dann fängt die obere Lippe es. Durch das Spiel oben kann es leise klappern, wenn man es nach vorn zieht. Filz innen an der oberen Lippe würde dämpfen, frisst aber die Reserve: Filz, unebene Wand und ein zu eng gedruckter Spalt dürfen **zusammen höchstens etwa 0,5 mm** ausmachen, sonst lässt sich das Tablet nicht mehr einhängen (1 mm Filz allein reicht dafür schon). Filz also nur, wenn das Einhängen an der echten Wand ohne Filz leicht geht, und dann höchstens 0,5 mm.
+- Die Lippen liegen nur auf dem Rand, nicht auf der Touchfläche. Unten bleibt 1 mm Luft zum Glas, oben 2 mm. Die Lippen stehen 3,5 mm (unten) und 5,0 mm (oben) vor dem Glas vor.
 
 **Ein- und Aushängen: nie hebeln.**
-- Beim Schwenken ist das Fenster eng: Das Tablet muss dafür bis unter die Decke angehoben sein und darf nur etwa 5–6° geneigt werden.
+- Beim Schwenken ist das Fenster eng: Das Tablet muss dafür bis unter die Decke angehoben sein und darf nur etwa 5° geneigt werden (die berechnete Bahn braucht höchstens 4,7°).
 - Wer weiter drückt, macht das Tablet zum Hebel (etwa 16 : 1). Schon ein leichter Druck unten zieht dann kräftig an der oberen Lippe, senkrecht von der Wand weg. Genau gegen diese Richtung halten Klebestreifen am schlechtesten.
-- **Herausnehmen:** Tablet gerade bis an die Decke anheben, unten nur so weit nach vorn schwenken, bis es über die Schienenlippe kommt, dann schräg nach unten aus der oberen Lippe ziehen. Klemmt es, nicht drücken: zurück und neu ansetzen. Mit der anderen Hand den Halter gegenhalten. Unten bleibt 1 mm Luft zum Glas, oben 2 mm. Sie stehen 3,5 mm (unten) und 5,0 mm (oben) vor dem Glas vor.
+- **Herausnehmen:** Tablet gerade bis an die Decke anheben, unten nur so weit nach vorn schwenken, bis es über die Schienenlippe kommt, dann schräg nach unten aus der oberen Lippe ziehen. Klemmt es, nicht drücken: zurück und neu ansetzen. Mit der anderen Hand den Halter gegenhalten.
 
 ![Einhängen](bild_3_einhaengen.png)
 
@@ -136,7 +136,7 @@ Weicht etwas ab, schick mir eine Tabelle: Merkmal, Soll, Ist (mm), Richtung. Ich
 8. **Stopper** links und rechts an die unteren Ecken setzen, mit etwa 1 mm Luft zur Seitenkante. Die Kerbe liegt auf der Tablet-Seite, die Zuglasche des Streifens zeigt nach außen. Für links den Klotz in der Wandebene um 180° drehen; die Kerbe läuft über die ganze Höhe, deshalb ist das egal. Rechts sitzt der Stopper unterhalb der Strombuchse.
 
 **Kabel:**
-- Netzteil und XREAL gehen rechts ab. Gewinkelte Stecker (90°, nach unten) sehen ruhiger aus.
+- Netzteil und XREAL gehen rechts ab. **Gewinkelte Stecker (90°, nach unten) sind nötig**: Gerade Stecker stehen seitlich weit ab und kommen nicht in die Kerbe.
 - Die Kabel laufen nach unten durch die Kerbe im rechten Stopper (9 mm breit, 5–14 mm neben der Tabletkante, für zwei dünne Kabel). Erreichbar ist sie nur mit gewinkelten Steckern. Die Kerbe führt die Kabel nur, sie klemmt nichts.
 - Die Zugentlastung übernimmt ein Klebe-Kabelclip unter dem Stopper. So zieht ein Zug am Kabel nicht am Tablet.
 
