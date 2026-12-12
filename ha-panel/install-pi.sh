@@ -6,7 +6,7 @@
 set -euo pipefail
 
 # Fester Stand im Repo (Commit), damit spätere Änderungen nicht ungeprüft mitkommen.
-REF="${PANEL_REF:-50e56d758e6a03fd21973a383fd2970671a62aad}"
+REF="${PANEL_REF:-abb9adfc47f36355db9be36b876ea220eca77713}"
 BASE="https://raw.githubusercontent.com/eowaa/eliteform42/$REF/ha-panel"
 FILES="themes/panel_e.yaml dashboards/panel.yaml packages/panel.yaml www/panel-fonts.js www/fonts/inter-latin.woff2"
 
