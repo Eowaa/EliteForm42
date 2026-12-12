@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Pi-hole · Netzwerk</title>
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:200 600;font-display:swap;src:url("inter-latin.woff2") format("woff2")}
+:root{
+  --base:#F6F1E9;--text:#2A251E;--text2:#5C5346;--text3:#8C8275;
+  --card:rgba(255,255,255,.62);--line:rgba(255,255,255,.9);--div:rgba(42,37,30,.10);
+  --brass:#A47C41;--brass2:#C9A46A;--glow:rgba(164,124,65,.26);--tint:rgba(120,100,70,.10);
+  --ok:#5E8B5A;--warn:#B5762B;--bad:#B0463C;
+  --b1:#FFD2B0;--b2:#F0D3A0;--b3:#E6D3F7;--b4:rgba(255,236,210,.9);
+  --allow:rgba(164,124,65,.30);--allow-line:#A47C41;--block:#B0463C;
+}
+[data-thema="nacht"]{
+  --base:#0D0C12;--text:#F2ECE2;--text2:rgba(242,236,226,.70);--text3:rgba(242,236,226,.45);
+  --card:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--div:rgba(255,255,255,.12);
+  --brass:#D2AE72;--brass2:#E3C48D;--glow:rgba(210,174,114,.30);--tint:rgba(255,255,255,.08);
+  --ok:#8DBF86;--warn:#E0A458;--bad:#E07A6E;
+  --b1:#3A2C5C;--b2:#55391A;--b3:#55293F;--b4:rgba(40,52,70,.9);
+  --allow:rgba(210,174,114,.28);--allow-line:#D2AE72;--block:#E07A6E;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--base);color:var(--text);
+  font-family:Inter,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before,body::after{content:"";position:fixed;inset:-35%;z-index:0;pointer-events:none;will-change:transform;
+  background:radial-gradient(closest-side at 22% 24%,var(--b1),transparent),radial-gradient(closest-side at 80% 78%,var(--b2),transparent);
+  animation:drift-a 46s ease-in-out infinite alternate}
+body::after{background:radial-gradient(closest-side at 78% 18%,var(--b3),transparent),radial-gradient(closest-side at 32% 86%,var(--b4),transparent);
+  animation:drift-b 61s ease-in-out infinite alternate}
+@keyframes drift-a{from{transform:translate(-6vw,-4vh) scale(1)}to{transform:translate(7vw,5vh) scale(1.12)}}
+@keyframes drift-b{from{transform:translate(6vw,-3vh) scale(1.08)}to{transform:translate(-7vw,6vh) scale(.95)}}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+main{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding:22px 32px 28px;display:grid;gap:16px}
+.glas{background:var(--card);border:1px solid var(--line);border-radius:28px;
+  -webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);padding:20px 22px;min-width:0}
+h1{font-size:44px;font-weight:250;letter-spacing:-1.2px;margin:0;line-height:1}
+h1 b{color:var(--brass);font-weight:250}
+h2{font-size:13px;font-weight:500;letter-spacing:1.4px;text-transform:uppercase;color:var(--text2);margin:0 0 14px;display:flex;justify-content:space-between;gap:8px}
+h2 span{letter-spacing:.3px;text-transform:none;color:var(--text3);font-weight:400}
+.kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:4px 4px 2px}
+.kopf p{margin:8px 0 0;color:var(--text2);font-size:16px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;font-size:15px;
+  background:var(--card);border:1px solid var(--line);color:var(--text);white-space:nowrap}
+.punkt{width:10px;height:10px;border-radius:50%;background:var(--text3)}
+.punkt.ok{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
+.punkt.warn{background:var(--warn);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 22%,transparent)}
+.punkt.bad{background:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 22%,transparent)}
+.kacheln{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.kachel{display:flex;flex-direction:column;justify-content:space-between;min-height:142px;position:relative;overflow:hidden}
+.wert,.zahl,td,.fakten dd,.ms,.chip{font-variant-numeric:tabular-nums}
+.kachel .wert{font-size:42px;font-weight:300;letter-spacing:-1px;line-height:1.05}
+.kachel .wert small{font-size:20px;color:var(--text2);font-weight:300;margin-left:2px}
+.kachel .unter{font-size:14px;color:var(--text2)}
+.kachel.hell{border-color:color-mix(in srgb,var(--brass) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--brass) 15%,transparent),0 18px 50px -12px var(--glow)}
+.ring{position:absolute;right:16px;top:16px;width:64px;height:64px}
+.reihe{display:grid;gap:16px}
+.r2{grid-template-columns:2fr 1fr}
+.r3{grid-template-columns:repeat(3,1fr)}
+svg{display:block;width:100%}
+.legende{display:flex;gap:18px;font-size:13px;color:var(--text2);margin-top:10px}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.liste li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:15px;align-items:baseline}
+.liste .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.liste .zahl{color:var(--text2);font-size:14px}
+.balken{grid-column:1/-1;height:5px;border-radius:3px;background:var(--tint);overflow:hidden}
+.balken b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--brass2),var(--brass))}
+.balken.rot b{background:var(--block)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 4px;text-align:left;border-bottom:1px solid var(--div);white-space:nowrap}
+th{font-weight:500;color:var(--text3);font-size:12px;letter-spacing:.8px;text-transform:uppercase}
+td:last-child,th:last-child{text-align:right;color:var(--text2)}
+tr:last-child td{border-bottom:none}
+.tabelle{max-height:252px;overflow:auto}
+.sys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.sys .lbl{font-size:13px;color:var(--text2);margin-top:4px}
+.sys svg{width:92px;margin:0 auto}
+.fakten{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--div)}
+.fakten dt{color:var(--text3)}
+.fakten dd{margin:0;text-align:right}
+.hinweis{display:none;padding:14px 20px;border-radius:20px;font-size:15px;
+  background:color-mix(in srgb,var(--bad) 14%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 45%,transparent)}
+.hinweis.an{display:block}
+.leer{color:var(--text3);font-size:14px}
+.up{display:grid;gap:12px}
+.up .zeile{display:grid;grid-template-columns:1fr auto;font-size:14px;gap:4px 10px}
+.up .ms{color:var(--text3);font-size:13px}
+@media (max-width:1100px){.kacheln{grid-template-columns:repeat(3,1fr)}.r2,.r3{grid-template-columns:1fr 1fr}.r2>:first-child{grid-column:1/-1}}
+@media (max-width:700px){main{padding:16px}.kacheln,.r2,.r3{grid-template-columns:1fr 1fr}.r3>*,.r2>*{grid-column:1/-1}h1{font-size:34px}.kachel .wert{font-size:32px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="kopf">
+    <div>
+      <h1>Pi-hole <b>·</b> Netzwerk</h1>
+      <p id="untertitel">Lade Daten …</p>
+    </div>
+    <div class="chips">
+      <span class="chip"><span class="punkt" id="schutzPunkt"></span><span id="schutzText">–</span></span>
+      <span class="chip" id="updateChip" hidden><span class="punkt warn"></span><span id="updateText"></span></span>
+      <span class="chip"><span id="zeit">–</span></span>
+    </div>
+  </header>
+
+  <div class="hinweis" id="hinweis"></div>
+
+  <section class="kacheln">
+    <div class="glas kachel"><h2>Anfragen <span>24 h</span></h2><div><div class="wert" id="kAnfragen">–</div><div class="unter" id="kAnfragenU">&nbsp;</div></div></div>
+    <div class="glas kachel hell"><h2>Geblockt</h2><div><div class="wert" id="kGeblockt">–</div><div class="unter" id="kGeblocktU">&nbsp;</div></div></div>
+    <div class="glas kachel"><h2>Anteil</h2>
+      <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--tint)" stroke-width="7"/>
+        <circle id="ringWert" cx="32" cy="32" r="26" fill="none" stroke="var(--brass)" stroke-width="7" stroke-linecap="round"
+          stroke-dasharray="0 164" transform="rotate(-90 32 32)"/></svg>
+      <div><div class="wert" id="kAnteil">–</div><div class="unter">der Anfragen gefiltert</div></div></div>
+    <div class="glas kachel"><h2>Geräte</h2><div><div class="wert" id="kGeraete">–</div><div class="unter" id="kGeraeteU">&nbsp;</div></div></div>
+    <div class="glas kachel"><h2>Blockliste</h2><div><div class="wert" id="kListe">–</div><div class="unter" id="kListeU">&nbsp;</div></div></div>
+  </section>
+
+  <section class="reihe r2">
+    <div class="glas">
+      <h2>Verlauf <span id="verlaufInfo">letzte 24 Stunden, je 10 Minuten</span></h2>
+      <svg id="verlauf" viewBox="0 0 800 220" preserveAspectRatio="none" role="img" aria-label="Anfragen im Verlauf"></svg>
+      <div class="legende"><span><i style="background:var(--allow);border:1px solid var(--allow-line)"></i>erlaubt</span><span><i style="background:var(--block)"></i>geblockt</span></div>
+    </div>
+    <div class="glas">
+      <h2>System <span id="host">Raspberry Pi</span></h2>
+      <div class="sys">
+        <div><svg viewBox="0 0 92 56" id="gCpu"></svg><div class="lbl">CPU</div></div>
+        <div><svg viewBox="0 0 92 56" id="gRam"></svg><div class="lbl">RAM</div></div>
+        <div><svg viewBox="0 0 92 56" id="gTemp"></svg><div class="lbl">Temperatur</div></div>
+      </div>
+      <dl class="fakten">
+        <dt>Laufzeit</dt><dd id="fLaufzeit">–</dd>
+        <dt>Last (1/5/15 min)</dt><dd id="fLast">–</dd>
+        <dt>Anfragen pro Minute</dt><dd id="fRate">–</dd>
+        <dt>Pi-hole</dt><dd id="fVersion">–</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="reihe r3">
+    <div class="glas"><h2>Top geblockt</h2><ul class="liste" id="lGeblockt"></ul></div>
+    <div class="glas"><h2>Top erlaubt</h2><ul class="liste" id="lErlaubt"></ul></div>
+    <div class="glas"><h2>Aktivste Geräte</h2><ul class="liste" id="lClients"></ul></div>
+  </section>
+
+  <section class="reihe r2">
+    <div class="glas"><h2>Geräte im Netz <span id="leaseInfo">DHCP</span></h2>
+      <div class="tabelle"><table><thead><tr><th>Name</th><th>IP-Adresse</th><th>MAC</th><th>Läuft ab</th></tr></thead><tbody id="tLeases"></tbody></table></div></div>
+    <div class="glas"><h2>Antworten kommen von</h2><div class="up" id="lUpstreams"></div></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const zahl = n => (typeof n === "number" && isFinite(n)) ? n.toLocaleString("de-DE") : "–";
+const kurz = n => !(typeof n === "number" && isFinite(n)) ? "–" : n >= 1e6 ? (n/1e6).toLocaleString("de-DE",{maximumFractionDigits:1}) + " Mio." : n >= 1e4 ? Math.round(n/1e3).toLocaleString("de-DE") + " Tsd." : n.toLocaleString("de-DE");
+const pct = n => (typeof n === "number" && isFinite(n)) ? n.toLocaleString("de-DE",{maximumFractionDigits:1}) : "–";
+const NS = "http://www.w3.org/2000/svg";
+
+// Tag/Nacht: ?thema=tag|nacht, sonst 7–19 Uhr Tag (wie das Wandpanel ungefähr)
+function thema(){
+  const q = new URLSearchParams(location.search).get("thema");
+  const h = new Date().getHours();
+  document.documentElement.dataset.thema = q === "tag" || q === "nacht" ? q : (h >= 7 && h < 19 ? "tag" : "nacht");
+}
+
+function dauer(sek){
+  if (!(sek >= 0)) return "–";
+  const d = Math.floor(sek/86400), h = Math.floor(sek%86400/3600), m = Math.floor(sek%3600/60);
+  return (d ? d + " T " : "") + (d || h ? h + " h " : "") + m + " min";
+}
+function bisDann(ts){
+  const s = ts - Date.now()/1000;
+  if (!ts) return "unbegrenzt";
+  if (s <= 0) return "abgelaufen";
+  return s >= 3600 ? "in " + Math.round(s/3600) + " h" : "in " + Math.max(1, Math.round(s/60)) + " min";
+}
+function seit(ts){
+  if (!ts) return "unbekannt";
+  const t = Math.floor((Date.now()/1000 - ts)/86400);
+  return t <= 0 ? "heute aktualisiert" : t === 1 ? "gestern aktualisiert" : "vor " + t + " Tagen aktualisiert";
+}
+
+function liste(el, eintraege, rot){
+  if (!eintraege || !eintraege.length){ el.innerHTML = '<li class="leer">Noch keine Daten</li>'; return; }
+  const max = Math.max(...eintraege.map(e => e.count || 0), 1);
+  el.innerHTML = eintraege.map(e => `<li><span class="name" title="${esc(e.titel || e.name)}">${esc(e.name)}</span><span class="zahl">${zahl(e.count)}</span>
+    <span class="balken${rot ? " rot" : ""}"><b style="width:${(e.count||0)/max*100}%"></b></span></li>`).join("");
+}
+
+function halbring(svg, wert, max, text, warnAb, schlechtAb){
+  const r = 36, cx = 46, cy = 48, L = Math.PI * r;
+  const anteil = Math.min(Math.max((wert ?? 0)/max, 0), 1);
+  const farbe = wert >= schlechtAb ? "var(--bad)" : wert >= warnAb ? "var(--warn)" : "var(--brass)";
+  svg.innerHTML = `<path d="M${cx-r} ${cy} A${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="var(--tint)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M${cx-r} ${cy} A${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="${farbe}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${anteil*L} ${L}"/>
+    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="17" font-weight="400" fill="var(--text)">${esc(text)}</text>`;
+}
+
+function verlauf(h){
+  const svg = $("verlauf"); svg.innerHTML = "";
+  if (!h || h.length < 2){ svg.innerHTML = '<text x="400" y="110" text-anchor="middle" fill="var(--text3)" font-size="14">Noch keine Daten</text>'; return; }
+  const W = 800, H = 220, oben = 10, unten = 24, hoehe = H - oben - unten;
+  const max = Math.max(...h.map(p => p.total || 0), 1) * 1.08;
+  const x = i => i/(h.length-1)*W, y = v => oben + hoehe - v/max*hoehe;
+  const pfad = (werte) => werte.map((v,i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+  const gesamt = h.map(p => p.total || 0), block = h.map(p => p.blocked || 0);
+  let s = "";
+  for (let g = 1; g <= 3; g++){ const yy = oben + hoehe*g/4; s += `<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--div)" stroke-width="1"/>`; }
+  s += `<path d="${pfad(gesamt)} L${W} ${oben+hoehe} L0 ${oben+hoehe} Z" fill="var(--allow)"/>`;
+  s += `<path d="${pfad(gesamt)}" fill="none" stroke="var(--allow-line)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+  s += `<path d="${pfad(block)} L${W} ${oben+hoehe} L0 ${oben+hoehe} Z" fill="var(--block)" opacity=".75"/>`;
+  // Stunden-Beschriftung alle 4 h
+  h.forEach((p,i) => {
+    const d = new Date(p.timestamp*1000);
+    if (d.getMinutes() < 10 && d.getHours() % 4 === 0 && i > 2 && i < h.length - 3)
+      s += `<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--text3)">${String(d.getHours()).padStart(2,"0")}:00</text>`;
+  });
+  s += `<text x="4" y="${oben+12}" font-size="12" fill="var(--text3)">${zahl(Math.round(max/1.08))}</text>`;
+  svg.innerHTML = s;
+}
+
+function zeichne(d){
+  const fehler = d.fehler || {};
+  const s = d.summary || {}, q = s.queries || {}, c = s.clients || {}, g = s.gravity || {};
+  $("kAnfragen").textContent = kurz(q.total);
+  $("kAnfragenU").textContent = q.unique_domains != null ? zahl(q.unique_domains) + " Domains" : " ";
+  $("kGeblockt").textContent = kurz(q.blocked);
+  $("kGeblocktU").textContent = q.cached != null ? zahl(q.cached) + " aus dem Cache" : " ";
+  $("kAnteil").innerHTML = esc(pct(q.percent_blocked)) + "<small>%</small>";
+  $("ringWert").setAttribute("stroke-dasharray", `${Math.min(q.percent_blocked||0,100)/100*163.4} 164`);
+  $("kGeraete").textContent = zahl(c.active);
+  $("kGeraeteU").textContent = c.total != null ? "aktiv · " + zahl(c.total) + " bekannt" : " ";
+  $("kListe").textContent = kurz(g.domains_being_blocked);
+  $("kListeU").textContent = g.domains_being_blocked > 0 ? seit(g.last_update) : "noch nicht geladen – siehe Anleitung";
+
+  // Status
+  const b = d.blocking || {};
+  const offline = !d.summary && fehler.summary;
+  const an = b.blocking === "enabled";
+  $("schutzPunkt").className = "punkt " + (offline ? "bad" : an ? "ok" : "warn");
+  $("schutzText").textContent = offline ? "Pi-hole offline" : an ? "Schutz aktiv"
+    : b.blocking === "disabled" ? (b.timer ? "Pausiert · noch " + Math.ceil(b.timer/60) + " min" : "Schutz aus") : "Status unbekannt";
+  $("zeit").textContent = new Date((d.zeit||Date.now()/1000)*1000).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + " Uhr";
+  $("untertitel").textContent = "Werbe- und Trackingfilter für das Heimnetz";
+
+  // Updates
+  const v = (d.version || {}).version || {};
+  const teile = [["Core", v.core], ["Web", v.web], ["FTL", v.ftl]];
+  const echt = x => typeof x === "string" && x !== "" && x !== "null";   // API liefert ohne Netz "null"
+  const neu = teile.filter(([,t]) => t && t.local && t.remote && echt(t.remote.version) && t.local.version !== t.remote.version);
+  const dock = v.docker && echt(v.docker.remote) && echt(v.docker.local) && v.docker.local !== v.docker.remote;
+  $("updateChip").hidden = !(neu.length || dock);
+  $("updateText").textContent = dock ? "Update: Docker " + v.docker.remote : neu.length ? "Update: " + neu.map(([n]) => n).join(", ") : "";
+  $("fVersion").textContent = v.core && v.core.local ? "Core " + v.core.local.version + " · FTL " + ((v.ftl||{}).local||{}).version : "–";
+
+  verlauf((d.history || {}).history);
+
+  liste($("lGeblockt"), ((d.top_geblockt||{}).domains||[]).map(e => ({name:e.domain, count:e.count})), true);
+  liste($("lErlaubt"), ((d.top_erlaubt||{}).domains||[]).map(e => ({name:e.domain, count:e.count})));
+  liste($("lClients"), ((d.top_clients||{}).clients||[]).map(e => ({name:(e.name||e.ip).replace(/\.(lan|local|fritz\.box)$/,""), titel:e.ip, count:e.count})));
+
+  // Leases
+  const leases = ((d.leases||{}).leases||[]).slice().sort((a,b) => (a.ip||"").localeCompare(b.ip||"", undefined, {numeric:true}));
+  $("leaseInfo").textContent = "DHCP · " + leases.length + (leases.length === 1 ? " Gerät" : " Geräte");
+  $("tLeases").innerHTML = leases.length ? leases.map(l => `<tr><td>${esc(l.name && l.name !== "*" ? l.name : "unbenannt")}</td><td>${esc(l.ip)}</td><td>${esc((l.hwaddr||"").toUpperCase())}</td><td>${esc(bisDann(l.expires))}</td></tr>`).join("")
+    : `<tr><td colspan="4" class="leer">${fehler.leases ? "Nicht abrufbar" : "Keine Leases – DHCP noch aus?"}</td></tr>`;
+
+  // Upstreams
+  const up = (d.upstreams||{}).upstreams || [];
+  const summe = up.reduce((a,u) => a + (u.count||0), 0) || 1;
+  const nett = u => u.ip === "blocklist" ? "Blockliste" : u.ip === "cache" ? "Cache (Pi-hole)" : (u.name && u.name !== u.ip ? u.name + " · " : "") + u.ip;
+  $("lUpstreams").innerHTML = up.length ? up.filter(u => u.count > 0).sort((a,b) => b.count - a.count).map(u => `<div class="zeile"><span>${esc(nett(u))}</span>
+    <span class="ms">${pct(u.count/summe*100)} %${u.statistics && u.statistics.response ? " · " + Math.round(u.statistics.response*1000) + " ms" : ""}</span>
+    <span class="balken${u.ip === "blocklist" ? " rot" : ""}"><b style="width:${u.count/summe*100}%"></b></span></div>`).join("") : '<div class="leer">Noch keine Daten</div>';
+
+  // System
+  const sys = (d.system||{}).system || {}, ram = (sys.memory||{}).ram || {}, cpu = sys.cpu || {};
+  const temp = ((d.sensors||{}).sensors||{}).cpu_temp;
+  const cpuP = cpu.load && cpu.load.percent ? cpu.load.percent[0] : cpu["%cpu"];
+  halbring($("gCpu"), cpuP, 100, cpuP != null ? Math.round(cpuP) + " %" : "–", 70, 90);
+  halbring($("gRam"), ram["%used"], 100, ram["%used"] != null ? Math.round(ram["%used"]) + " %" : "–", 80, 92);
+  halbring($("gTemp"), temp, 85, temp != null ? Math.round(temp) + " °C" : "–", 65, 75);
+  $("fLaufzeit").textContent = dauer(sys.uptime);
+  $("fLast").textContent = cpu.load && cpu.load.raw ? cpu.load.raw.map(x => x.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})).join(" · ") : "–";
+  $("fRate").textContent = q.frequency != null ? (q.frequency*60).toLocaleString("de-DE",{maximumFractionDigits:0}) : "–";
+
+  const n = Object.keys(fehler).length;
+  $("hinweis").className = "hinweis" + (n ? " an" : "");
+  $("hinweis").textContent = n ? "Einige Werte fehlen (" + Object.keys(fehler).join(", ") + "). Pi-hole-Version oder App-Passwort prüfen." : "";
+}
+
+async function laden(){
+  thema();
+  try{
+    const r = await fetch("daten", {cache:"no-store"});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.fehler_gesamt || ("HTTP " + r.status));
+    zeichne(d);
+  }catch(e){
+    $("hinweis").className = "hinweis an";
+    $("hinweis").textContent = "Pi-hole nicht erreichbar: " + e.message + ". Neuer Versuch in 10 Sekunden.";
+    $("schutzPunkt").className = "punkt bad"; $("schutzText").textContent = "Keine Verbindung";
+  }
+}
+laden(); setInterval(laden, 10000);
+</script>
+</body>
+</html>

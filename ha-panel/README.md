@@ -7,8 +7,8 @@ Dashboard für das Acer-Panel (1280×800, Chromium-Kiosk). Läuft auf Home Assis
 | Datei | Zweck |
 |---|---|
 | `themes/panel_e.yaml` | Themes „Panel E Tag“ und „Panel E Nacht“ inkl. bewegtem Hintergrund (card-mod) |
-| `dashboards/panel.yaml` | Dashboard (YAML-Modus), Kiosk nur für Nicht-Admins |
-| `packages/panel.yaml` | Automation Theme nach Sonnenstand, Lichtgruppe „Hidden Room alle“ |
+| `dashboards/panel.yaml` | Dashboard (YAML-Modus), Kiosk nur für Nicht-Admins. Ansichten: `home` und `netz` (Pi-hole) |
+| `packages/panel.yaml` | Automation Theme nach Sonnenstand, Lichtgruppe „Hidden Room alle“, zwei Hilfssensoren für den Pi-hole-Verlauf |
 | `www/panel-fonts.js`, `www/fonts/inter-latin.woff2` | Schrift Inter lokal, ohne Internet |
 | `install-pi.sh` | Kopiert die Dateien in den HA-Konfigurationsordner (mit Sicherung) |
 | `config-pi.sh` | Ergänzt `configuration.yaml` (Sicherung, `check_config`, bei Fehler zurück, sonst HA-Neustart) |
@@ -53,6 +53,21 @@ Danach HA neu starten. Mushroom und kiosk-mode trägt der Marketplace selbst als
 - Notausgang: `…/panel-wand/home?disable_km`
 
 **Wichtig:** Die Automation setzt das *Backend-Theme*. Das gilt für jedes Profil mit „Backend-ausgewählt“ (Standard), also auch für Handy und PC. Dort im Profil ein festes Theme wählen, wenn sie nicht mitwechseln sollen.
+
+## Ansicht „Netz“ (Pi-hole)
+
+- Zu erreichen über den Chip **„… % geblockt“** auf der Startseite. Der Chip „← Panel“ führt zurück.
+- Inhalt:
+  - Kennzahlen
+  - Verlauf über 24 h
+  - Schalter **Schutz** (mit Rückfrage)
+  - **5 min Pause** (`pi_hole.disable`)
+  - Blockliste, Cache, weitergeleitete Anfragen, verschiedene Domains
+  - Hinweis auf Updates
+- Voraussetzung ist die HA-Integration **Pi-hole**:
+  - Host `192.168.0.139`, Port `8080`, App-Passwort.
+  - Einrichtung Schritt für Schritt: `pihole/ANLEITUNG.md`, Schritt 7.
+- Die erwarteten Entitäts-IDs stehen als Kommentar über der Ansicht in `dashboards/panel.yaml`.
 
 ## Schrift
 

@@ -43,3 +43,24 @@ light:
       - light.hidden_room_hidden_room
       # GOVEE: echte Entitäten nach der Einbindung eintragen
       - light.govee_hidden_room
+
+# Pi-hole: Hilfssensoren für den Verlauf in der Ansicht „Netz“.
+# Die Pi-hole-Sensoren haben verschiedene Einheiten ("queries" und "ads"); der
+# Verlauf würde sie in zwei getrennten Diagrammen zeigen. Mit gemeinsamer Einheit
+# liegen beide Kurven in einem Diagramm.
+template:
+  - sensor:
+      - name: "Pi-hole Anfragen Verlauf"
+        unique_id: panel_pihole_anfragen_verlauf
+        unit_of_measurement: "Anfragen"
+        state_class: measurement
+        icon: mdi:dns-outline
+        state: "{{ states('sensor.pi_hole_dns_queries') | int(0) }}"
+        availability: "{{ is_number(states('sensor.pi_hole_dns_queries')) }}"
+      - name: "Pi-hole Geblockt Verlauf"
+        unique_id: panel_pihole_geblockt_verlauf
+        unit_of_measurement: "Anfragen"
+        state_class: measurement
+        icon: mdi:shield-remove-outline
+        state: "{{ states('sensor.pi_hole_ads_blocked') | int(0) }}"
+        availability: "{{ is_number(states('sensor.pi_hole_ads_blocked')) }}"

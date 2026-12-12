@@ -1,0 +1,54 @@
+# Pi-hole v6 + Übersichtsseite – Host-Netz, damit Pi-hole DHCP fürs Heimnetz machen kann.
+# Passwörter stehen nur in .env (nicht im Repo, Vorlage: .env.beispiel).
+# Einrichten mit:  bash einrichten.sh   (siehe ANLEITUNG.md)
+
+services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    network_mode: host            # nötig für DHCP (Broadcasts erreichen sonst den Container nicht)
+    environment:
+      TZ: Europe/Berlin
+      FTLCONF_webserver_api_password: ${PIHOLE_PASSWORT:?PIHOLE_PASSWORT fehlt in .env}
+      # Weboberfläche nur auf 8080 (80/443 frei lassen; HA 8123, Portainer 9443)
+      FTLCONF_webserver_port: "8080,[::]:8080o"
+      # Nur Anfragen aus dem eigenen Netz beantworten (kein offener Resolver)
+      FTLCONF_dns_listeningMode: local
+      FTLCONF_dns_upstreams: "9.9.9.9;149.112.112.112"
+      FTLCONF_dns_domain_name: lan
+      # DHCP-Rahmen. Ein-/Ausschalten (dhcp.active) macht einrichten.sh,
+      # deshalb steht dhcp.active hier bewusst NICHT (sonst schreibgeschützt).
+      FTLCONF_dhcp_start: 192.168.0.150
+      FTLCONF_dhcp_end: 192.168.0.250
+      FTLCONF_dhcp_router: 192.168.0.1
+      FTLCONF_dhcp_leaseTime: 12h
+      FTLCONF_dhcp_ipv6: "false"
+      # Pi-hole stellt die Uhr des Pi nicht selbst (macht das System); NTP-Server fürs Netz bleibt an
+      FTLCONF_ntp_sync_active: "false"
+    volumes:
+      - ./etc-pihole:/etc/pihole
+    cap_add:
+      - NET_ADMIN                 # DHCP
+      - SYS_NICE
+    restart: unless-stopped
+
+  pihole-uebersicht:
+    container_name: pihole-uebersicht
+    image: python:3.12-alpine
+    network_mode: host
+    command: ["python", "-I", "/app/server.py"]
+    environment:
+      PIHOLE_URL: http://127.0.0.1:8080
+      PIHOLE_APP_PASSWORT: ${PIHOLE_APP_PASSWORT:-}
+      # Admin-Passwort nur als Notlösung, solange kein App-Passwort in .env steht.
+      # server.py nimmt immer zuerst das App-Passwort.
+      PIHOLE_PASSWORT: ${PIHOLE_PASSWORT}
+      PORT: "8090"
+      BIND: 0.0.0.0
+    volumes:
+      - ./dashboard:/app:ro
+    read_only: true
+    user: "65534:65534"           # nobody
+    depends_on:
+      - pihole
+    restart: unless-stopped
