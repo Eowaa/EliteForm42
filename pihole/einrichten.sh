@@ -89,14 +89,22 @@ port_belegt() {   # $1 = udp|tcp, $2 = Port -> Zeilen der fremden Prozesse
   sudo ss "$opt" "sport = :$2" 2>/dev/null | tail -n +2 | grep -v 'pihole-FTL' || true
 }
 
+# Wichtig: immer mit -readonly abfragen. Ohne legt sqlite3 eine LEERE gravity.db an,
+# falls Pi-hole sie noch nicht erzeugt hat – Pi-hole hält diese dann für kaputt.
+gravity_kaputt() {   # wahr nur, wenn gravity.db existiert, aber 0 Byte groß ist (nie bei echten Daten)
+  "${D[@]}" exec "$CT" test -e /etc/pihole/gravity.db 2>/dev/null &&
+    ! "${D[@]}" exec "$CT" test -s /etc/pihole/gravity.db 2>/dev/null
+}
+
 # ---------------------------------------------------------------- Status
 if [ "$AKTION" = status ]; then
   schritt "Status"
   "${D[@]}" ps -a --filter "name=^${CT}$" --filter "name=^pihole-uebersicht$" --format '{{.Names}}: {{.Status}}'
   if laeuft; then
     echo "DHCP aktiv:      $("${D[@]}" exec "$CT" pihole-FTL --config dhcp.active 2>/dev/null)"
-    N="$("${D[@]}" exec "$CT" pihole-FTL sqlite3 /etc/pihole/gravity.db 'select count(*) from gravity' 2>/dev/null || true)"
+    N="$("${D[@]}" exec "$CT" pihole-FTL sqlite3 -readonly /etc/pihole/gravity.db 'select count(*) from gravity' 2>/dev/null || true)"
     echo "Blockliste:      ${N:-0} Einträge"
+    ! gravity_kaputt || gelb "gravity.db ist leer (0 Byte) – 'bash einrichten.sh' repariert sie (ANLEITUNG, Störungen)."
     echo "Test pi-hole.net: $(dns_test pi-hole.net)"
     echo "DHCP-Leases:     $("${D[@]}" exec "$CT" sh -c 'wc -l < /etc/pihole/dhcp.leases' 2>/dev/null || echo 0)"
   fi
@@ -228,14 +236,27 @@ fi
 schritt "6/6 Pi-hole starten"
 tu mkdir -p "$DIR/etc-pihole"
 tu dc up -d --remove-orphans
-echo "Warte, bis Pi-hole antwortet (bis 2 min) …"
+echo "Warte, bis Pi-hole antwortet und die Blockliste geladen ist (meist 1–3 min, höchstens etwa 10) …"
 warte_auf_pihole || abbruch "Pi-hole antwortet nicht. Log: ${D[*]} logs $CT"
 if [ "$TROCKEN" = 0 ]; then
-  for _ in $(seq 1 45); do
-    N="$("${D[@]}" exec "$CT" pihole-FTL sqlite3 /etc/pihole/gravity.db 'select count(*) from gravity' 2>/dev/null || echo 0)"
-    [ "${N:-0}" -gt 0 ] 2>/dev/null && break; sleep 2
+  for versuch in 1 2; do
+    for _ in $(seq 1 90); do
+      N="$("${D[@]}" exec "$CT" pihole-FTL sqlite3 -readonly /etc/pihole/gravity.db 'select count(*) from gravity' 2>/dev/null || echo 0)"
+      [ "${N:-0}" -gt 0 ] 2>/dev/null && break; sleep 2
+    done
+    # Beschädigte gravity.db (Datei da, aber keine Tabellen): einmal löschen und neu anlegen lassen
+    if [ "$versuch" = 1 ] && ! [ "${N:-0}" -gt 0 ] 2>/dev/null && gravity_kaputt; then
+      gelb "gravity.db ist leer (0 Byte) – wird beiseitegelegt und neu angelegt."
+      "${D[@]}" stop "$CT" >/dev/null || abbruch "Pi-hole lässt sich nicht stoppen."
+      sudo mv "$DIR/etc-pihole/gravity.db" "$DIR/etc-pihole/gravity.db.leer-$(date +%Y%m%d-%H%M%S)"
+      sudo rm -f "$DIR/etc-pihole/gravity.db_temp"
+      "${D[@]}" start "$CT" >/dev/null || abbruch "Pi-hole startet nicht wieder – sofort: ${D[*]} start $CT"
+      warte_auf_pihole || abbruch "Pi-hole antwortet nach dem Neuanlegen nicht. Log: ${D[*]} logs $CT"
+    else
+      break
+    fi
   done
-  TESTDOM="$("${D[@]}" exec "$CT" pihole-FTL sqlite3 /etc/pihole/gravity.db 'select domain from gravity limit 1' 2>/dev/null || true)"
+  TESTDOM="$("${D[@]}" exec "$CT" pihole-FTL sqlite3 -readonly /etc/pihole/gravity.db 'select domain from gravity limit 1' 2>/dev/null || true)"
   if [ -n "$TESTDOM" ] && [ "$(dns_test "$TESTDOM")" = "0.0.0.0" ]; then
     gruen "DNS läuft, Blockliste mit ${N} Einträgen aktiv (Test: $TESTDOM → 0.0.0.0)."
   else

@@ -204,6 +204,19 @@ Nur kurz filterfrei, etwa weil eine Seite nicht lädt: In der Ansicht **Netz** a
 
 **Vodafone-TV-Box (GigaTV).** Laut Berichten brauchen manche Boxen die DNS-Server von Vodafone. Mit dieser Box ist das hier **nicht getestet**. Streikt sie, zuerst mit **5 min Pause** prüfen, ob der Pi-hole die Ursache ist.
 
+## Störungen
+
+**Blockliste 0 Einträge, `pihole -g` meldet „no such table: adlist / info“.** Die Datei `gravity.db` ist leer oder beschädigt. Ist sie leer (0 Byte), erkennt `bash einrichten.sh` das und legt sie neu an. Von Hand geht es so (DNS und DHCP fallen dabei etwa 1 Minute aus):
+
+```bash
+sudo docker stop pihole
+sudo rm -f ~/EliteForm42/pihole/etc-pihole/gravity.db ~/EliteForm42/pihole/etc-pihole/gravity.db_temp
+sudo docker start pihole
+sleep 90; bash einrichten.sh --status
+```
+
+Die Datenbank nur mit `pihole-FTL sqlite3 -readonly …` abfragen. Ohne `-readonly` legt sqlite3 eine leere Datei an, wenn Pi-hole sie noch nicht erzeugt hat. Genau dadurch entsteht dieser Fehler.
+
 ## Sicherheit
 
 - Die Übersichtsseite (Port 8090) zeigt **ohne Anmeldung** Gerätenamen, IP- und MAC-Adressen. Sie ist nur für das Heimnetz und Tailscale gedacht.
