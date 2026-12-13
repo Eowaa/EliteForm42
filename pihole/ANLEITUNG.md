@@ -3,7 +3,14 @@
 Pi-hole läuft auf dem Pi 5 (192.168.0.139) als Docker-Container im Host-Netz. Er übernimmt zwei Aufgaben:
 
 - **DNS:** Er filtert Werbung und Tracking für alle Geräte.
-- **DHCP:** Er verteilt die IP-Adressen. Das ist nötig, weil der Vodafone Ultra Hub 7 keinen eigenen DNS-Server an die Geräte weitergeben kann.
+- **DHCP:** Er verteilt die IP-Adressen. Bei der Ersteinrichtung war das nötig, weil der Vodafone Ultra Hub 7 keinen eigenen DNS-Server an die Geräte weitergeben konnte.
+
+**Netzaufbau seit 13.12.2026:**
+
+- Vodafone Ultra Hub 7: 192.168.1.1, WLAN aus. Er kündigt sich per IPv6 selbst als DNS an, und das lässt sich nicht abschalten.
+- FRITZ!Box 7530 AX dahinter: Internet über LAN 1, Heimnetz 192.168.0.1/24, eigener DHCP aus, IPv6 im Heimnetz aus. Damit kommt die DNS-Ankündigung des Hubs nicht ins Heimnetz.
+- Pi an LAN 2 der FRITZ!Box. Alle anderen Geräte hängen im FRITZ!Box-WLAN oder an der FRITZ!Box.
+- Die Router-Schritte in 3, 5 und 6 beschreiben die erste Einrichtung am Hub. Heute ist der Router im Heimnetz die FRITZ!Box unter `http://192.168.0.1`.
 
 | Was | Adresse |
 |---|---|
@@ -151,8 +158,9 @@ So prüfst du das:
 Steht dort eine IPv6-Adresse:
 
 - Im Router nach **IPv6**-Einstellungen für das Heimnetz suchen (z. B. „IPv6“, „DHCPv6“, „Router Advertisement“) und den IPv6-DNS abschalten, falls das möglich ist.
-- Ob der Ultra Hub 7 das anbietet, ist **nicht geprüft**. Schick mir notfalls einen Screenshot der IPv6-Seite.
 - Lässt es sich nicht abschalten, bleibt eine Lücke. Viele Anfragen laufen trotzdem über den Pi-hole, aber nicht alle.
+
+> Am Ultra Hub 7 ließ es sich nicht abschalten. Gelöst ist das über die FRITZ!Box als Router dahinter, mit IPv6 im Heimnetz aus (siehe Netzaufbau oben). Taucht wieder eine `fe80::`-DNS-Adresse auf, hängt das Gerät wahrscheinlich doch im Hub-Netz.
 
 ## 7. Home Assistant: Integration und Ansicht „Netz“
 
@@ -186,8 +194,9 @@ Ohne DHCP bekommen Geräte nach Ablauf ihrer Lease (12 h) keine Adresse mehr. So
 **Rückweg in 1 Minute:**
 
 1. Läuft der Pi noch: zuerst `bash einrichten.sh --dhcp-aus`, damit nicht zwei DHCP-Server gleichzeitig laufen.
-2. Router `http://192.168.0.1` öffnen und den Schalter **„Lokaler DHCPv4-Server“** auf **an** stellen. Dann **Anwenden**.
-3. Geräte neu mit dem WLAN verbinden. Am schnellsten geht das, wenn du im Router das WLAN kurz aus- und wieder einschaltest. Ab dann läuft alles wieder wie vorher, ohne Werbefilter.
+2. FRITZ!Box `http://192.168.0.1` öffnen: **Heimnetz → Netzwerk → Netzwerkeinstellungen → IPv4-Einstellungen**. Dort **„DHCP-Server aktivieren“** einschalten. Der Bereich muss außerhalb von .139 liegen, z. B. 192.168.0.20–192.168.0.120. Das Feld **„Lokaler DNS-Server“** muss leer sein oder 192.168.0.1 enthalten, **nicht** 192.168.0.139. Sonst verteilt die FRITZ!Box den ausgefallenen Pi-hole als DNS, und es gibt trotzdem kein Internet. Dann **Übernehmen**. Den genauen Menüpfad kann FRITZ!OS je nach Version anders benennen.
+3. Geräte neu mit dem WLAN verbinden. Am schnellsten geht das, wenn du in der FRITZ!Box das WLAN kurz aus- und wieder einschaltest. Ab dann läuft alles wieder, ohne Werbefilter. Das Wandpanel (Acer) kommt über USB-Tethering vom XREAL ins Netz. Deshalb das XREAL ebenfalls neu mit dem WLAN verbinden und das USB-Tethering einmal aus- und wieder einschalten.
+4. Läuft der Pi-hole wieder: zuerst den DHCP-Server der FRITZ!Box **aus**, dann `bash einrichten.sh --dhcp-an`. Danach wieder das FRITZ!Box-WLAN kurz aus- und einschalten und das XREAL-Tethering neu starten. Sonst behalten die Geräte bis zu 10 Tage lang die FRITZ!Box als DNS und surfen ungefiltert.
 
 Nur kurz filterfrei, etwa weil eine Seite nicht lädt: In der Ansicht **Netz** auf **5 min Pause** tippen.
 
