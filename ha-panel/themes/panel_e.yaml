@@ -1,0 +1,141 @@
+# Panel-Entwurf E "Glas & Messing" – Tag und Nacht.
+# Benötigt card-mod (als extra_module_url geladen) für Hintergrund und Feinschliff.
+# Umschaltung: Automation in packages/panel.yaml (Sonnenaufgang/-untergang).
+
+Panel E Tag:
+  # Schrift
+  primary-font-family: "Inter, Roboto, sans-serif"
+  ha-font-family-body: "Inter, Roboto, sans-serif"
+  ha-font-family-heading: "Inter, Roboto, sans-serif"
+  paper-font-common-base_-_font-family: "Inter, Roboto, sans-serif"
+  # Farben
+  primary-color: "#A47C41"
+  accent-color: "#A47C41"
+  primary-text-color: "#2A251E"
+  secondary-text-color: "#5C5346"
+  disabled-text-color: "#8C8275"
+  primary-background-color: "#F6F1E9"
+  secondary-background-color: "#F6F1E9"
+  lovelace-background: "#F6F1E9"
+  divider-color: "rgba(42,37,30,.10)"
+  state-icon-color: "#5C5346"
+  # Kacheln: Glas
+  ha-card-background: "rgba(255,255,255,.62)"
+  card-background-color: "rgba(255,255,255,.62)"
+  ha-card-border-color: "rgba(255,255,255,.9)"
+  ha-card-border-width: "1px"
+  ha-card-border-radius: "28px"
+  ha-card-box-shadow: "none"
+  stack-card-gap: "16px"
+  vertical-stack-card-gap: "16px"
+  horizontal-stack-card-gap: "16px"
+  # Mushroom
+  mush-rgb-state-light: "164,124,65"
+  mush-rgb-state-fan: "164,124,65"
+  mush-rgb-state-media-player: "164,124,65"
+  mush-rgb-state-person-home: "164,124,65"
+  mush-card-primary-font-size: "22px"
+  mush-card-primary-font-weight: "500"
+  mush-card-secondary-font-size: "17px"
+  mush-card-secondary-font-weight: "400"
+  mush-icon-size: "52px"
+  mush-icon-border-radius: "16px"
+  mush-control-height: "44px"
+  mush-card-primary-line-height: "28px"
+  mush-card-secondary-line-height: "22px"
+  mush-chip-height: "40px"
+  mush-chip-font-size: "15px"
+  mush-chip-border-radius: "20px"
+  mush-chip-background: "rgba(255,255,255,.62)"
+  mush-chip-border-color: "rgba(255,255,255,.9)"
+  mush-chip-border-width: "1px"
+  mush-chip-box-shadow: "none"
+  # Eigene Variablen für card-mod
+  panel-brass: "#A47C41"
+  panel-glow: "rgba(164,124,65,.26)"
+  panel-ictint: "rgba(120,100,70,.10)"
+  panel-btn-bg: "rgba(164,124,65,.10)"
+  panel-btn-border: "rgba(164,124,65,.45)"
+  panel-base: "#F6F1E9"
+  panel-blob1: "#FFD2B0"
+  panel-blob2: "#F0D3A0"
+  panel-blob3: "#E6D3F7"
+  panel-blob4: "rgba(255,236,210,.9)"
+  card-mod-theme: Panel E Tag
+  card-mod-root: &root |
+    hui-view-container#view { padding: 22px 36px 22px !important; box-sizing: border-box; }
+    hui-view-container#view::before, hui-view-container#view::after {
+      content: ""; position: fixed; inset: -35%; z-index: 0; pointer-events: none;
+      will-change: transform;
+      animation: panel-drift-a 46s ease-in-out infinite alternate;
+      background:
+        radial-gradient(closest-side at 22% 24%, var(--panel-blob1), transparent),
+        radial-gradient(closest-side at 80% 78%, var(--panel-blob2), transparent);
+    }
+    hui-view-container#view::after {
+      animation: panel-drift-b 61s ease-in-out infinite alternate;
+      background:
+        radial-gradient(closest-side at 78% 18%, var(--panel-blob3), transparent),
+        radial-gradient(closest-side at 32% 86%, var(--panel-blob4), transparent);
+    }
+    hui-view-container#view > hui-view { position: relative; z-index: 1; }
+    @keyframes panel-drift-a { from { transform: translate(-6vw, -4vh) scale(1); } to { transform: translate(7vw, 5vh) scale(1.12); } }
+    @keyframes panel-drift-b { from { transform: translate(6vw, -3vh) scale(1.08); } to { transform: translate(-7vw, 6vh) scale(.95); } }
+    @media (prefers-reduced-motion: reduce) { hui-view-container#view::before, hui-view-container#view::after { animation: none; } }
+
+Panel E Nacht:
+  primary-font-family: "Inter, Roboto, sans-serif"
+  ha-font-family-body: "Inter, Roboto, sans-serif"
+  ha-font-family-heading: "Inter, Roboto, sans-serif"
+  paper-font-common-base_-_font-family: "Inter, Roboto, sans-serif"
+  primary-color: "#D2AE72"
+  accent-color: "#D2AE72"
+  primary-text-color: "#F2ECE2"
+  secondary-text-color: "rgba(242,236,226,.70)"
+  disabled-text-color: "rgba(242,236,226,.45)"
+  primary-background-color: "#0D0C12"
+  secondary-background-color: "#0D0C12"
+  lovelace-background: "#0D0C12"
+  divider-color: "rgba(255,255,255,.12)"
+  state-icon-color: "rgba(242,236,226,.80)"
+  ha-card-background: "rgba(255,255,255,.07)"
+  card-background-color: "rgba(255,255,255,.07)"
+  ha-card-border-color: "rgba(255,255,255,.13)"
+  ha-card-border-width: "1px"
+  ha-card-border-radius: "28px"
+  ha-card-box-shadow: "none"
+  stack-card-gap: "16px"
+  vertical-stack-card-gap: "16px"
+  horizontal-stack-card-gap: "16px"
+  mush-rgb-state-light: "210,174,114"
+  mush-rgb-state-fan: "210,174,114"
+  mush-rgb-state-media-player: "210,174,114"
+  mush-rgb-state-person-home: "210,174,114"
+  mush-card-primary-font-size: "22px"
+  mush-card-primary-font-weight: "500"
+  mush-card-secondary-font-size: "17px"
+  mush-card-secondary-font-weight: "400"
+  mush-icon-size: "52px"
+  mush-icon-border-radius: "16px"
+  mush-control-height: "44px"
+  mush-card-primary-line-height: "28px"
+  mush-card-secondary-line-height: "22px"
+  mush-chip-height: "40px"
+  mush-chip-font-size: "15px"
+  mush-chip-border-radius: "20px"
+  mush-chip-background: "rgba(255,255,255,.07)"
+  mush-chip-border-color: "rgba(255,255,255,.13)"
+  mush-chip-border-width: "1px"
+  mush-chip-box-shadow: "none"
+  panel-brass: "#D2AE72"
+  panel-glow: "rgba(210,174,114,.30)"
+  panel-ictint: "rgba(255,255,255,.08)"
+  panel-btn-bg: "rgba(210,174,114,.10)"
+  panel-btn-border: "rgba(210,174,114,.45)"
+  panel-base: "#0D0C12"
+  panel-blob1: "#3A2C5C"
+  panel-blob2: "#55391A"
+  panel-blob3: "#55293F"
+  panel-blob4: "rgba(40,52,70,.9)"
+  card-mod-theme: Panel E Nacht
+  card-mod-root: *root

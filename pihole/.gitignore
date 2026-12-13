@@ -1,0 +1,5 @@
+.env
+etc-pihole/
+sicherung/
+__pycache__/
+einrichten.log
